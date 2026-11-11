@@ -1996,12 +1996,15 @@ async function loadActividad(congreId) {
     );
     const entries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
 
-    // Stats: personas únicas por deviceId (o uid si está)
-    const uniqueIds  = new Set(entries.map(e => e.deviceId || e.uid).filter(Boolean));
+    // Personas = cuentas (uid), no dispositivos: la misma cuenta en celular y PC cuenta una vez.
+    // Los invitados no tienen cuenta (un uid anónimo por dispositivo): van aparte.
+    const personas   = new Set(entries.filter(e => e.uid && !e.anonimo).map(e => e.uid));
+    const invitados  = new Set(entries.filter(e => e.uid && e.anonimo).map(e => e.uid));
     const guardados  = entries.filter(e => e.accion === 'guardado').length;
     document.getElementById('act-stats').innerHTML = `
       <div class="act-stat"><div class="act-stat-n">${entries.length}</div><div class="act-stat-l">acciones</div></div>
-      <div class="act-stat"><div class="act-stat-n">${uniqueIds.size}</div><div class="act-stat-l">personas</div></div>
+      <div class="act-stat"><div class="act-stat-n">${personas.size}</div><div class="act-stat-l">personas</div></div>
+      ${invitados.size ? `<div class="act-stat"><div class="act-stat-n">${invitados.size}</div><div class="act-stat-l">invitados</div></div>` : ''}
       <div class="act-stat"><div class="act-stat-n">${guardados}</div><div class="act-stat-l">guardados</div></div>
     `;
 
