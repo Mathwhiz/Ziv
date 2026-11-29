@@ -933,7 +933,7 @@ function renderSemanaCard(s, lunes) {
     const labelEsp = esp.tipo === 'asamblea' ? 'Asamblea' : 'Conmemoración';
     const cardColor = VM_TIPO_COLORS[esp.tipo] || '#eee';
     return `
-    <div class="semana-card semana-card-conmem${esActual ? ' semana-actual' : ''}" style="border-color:${cardColor}44;background:${cardColor}0a;" onclick="goToSemana('${s.fecha}')">
+    <div class="semana-card semana-card-conmem${esActual ? ' semana-actual' : ''}" style="border-color:${cardColor}44;background:${cardColor}0a;" onclick="goToSemana('${s.fecha}')" role="button" tabindex="0">
       <div class="semana-card-top">
         <div class="semana-fecha">${fmtDisplayReunion(s.fecha, false)}</div>
         <button class="btn-del-semana" onclick="event.stopPropagation(); eliminarSemana('${s.fecha}')" title="Eliminar semana">×</button>
@@ -957,7 +957,7 @@ function renderSemanaCard(s, lunes) {
     : `<div class="estado-${c.clase}">${c.texto}</div>`;
 
   return `
-    <div class="semana-card${esActual ? ' semana-actual' : ''}" onclick="goToSemana('${s.fecha}')">
+    <div class="semana-card${esActual ? ' semana-actual' : ''}" onclick="goToSemana('${s.fecha}')" role="button" tabindex="0">
       <div class="semana-card-top">
         <div class="semana-fecha">${fmtDisplayReunion(s.fecha, esSuper)}</div>
         <button class="btn-del-semana" onclick="event.stopPropagation(); eliminarSemana('${s.fecha}')" title="Eliminar semana">×</button>
@@ -3763,11 +3763,11 @@ function _lhRenderLista(lista) {
       ? '<span class="vm-inactivo-chip">🚫 Inactivo</span>' : '';
     const chips = (inactivoChip + asignChips + vmChips) || '<span style="font-size:11px;color:var(--text-muted);">Sin partes de VM</span>';
     const sexoChip = h.sexo === 'H'
-      ? `<span class="chip-sexo chip-sexo-h" onclick="event.stopPropagation();toggleSexoVM('${h.id}','H')" title="Hombre — clic para cambiar">♂</span>`
+      ? `<button type="button" class="chip-sexo chip-sexo-h zb" onclick="event.stopPropagation();toggleSexoVM('${h.id}','H')" title="Hombre — clic para cambiar" aria-label="Hombre — cambiar">♂</button>`
       : h.sexo === 'M'
-        ? `<span class="chip-sexo chip-sexo-m" onclick="event.stopPropagation();toggleSexoVM('${h.id}','M')" title="Mujer — clic para cambiar">♀</span>`
-        : `<span class="chip-sexo chip-sexo-none" onclick="event.stopPropagation();toggleSexoVM('${h.id}',null)" title="Sin género — clic para asignar">·</span>`;
-    return `<div class="vm-hermano-row" onclick="abrirEditarVM('${h.id}')">
+        ? `<button type="button" class="chip-sexo chip-sexo-m zb" onclick="event.stopPropagation();toggleSexoVM('${h.id}','M')" title="Mujer — clic para cambiar" aria-label="Mujer — cambiar">♀</button>`
+        : `<button type="button" class="chip-sexo chip-sexo-none zb" onclick="event.stopPropagation();toggleSexoVM('${h.id}',null)" title="Sin género — clic para asignar" aria-label="Sin género — asignar">·</button>`;
+    return `<div class="vm-hermano-row" onclick="abrirEditarVM('${h.id}')" role="button" tabindex="0" aria-label="Editar a ${esc(h.nombre)}">
       <div class="vm-hermano-info">
         <div class="hermano-nombre-row" style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
           ${sexoChip}
@@ -3776,7 +3776,7 @@ function _lhRenderLista(lista) {
         <div class="vm-hermano-roles">${chips}</div>
       </div>
       <div class="vm-hermano-actions">
-        <button class="btn-del-hermano-vm" onclick="event.stopPropagation();confirmarEliminarVM('${h.id}','${(h.nombre || '').replace(/'/g, "\\'")}')">✕</button>
+        <button class="btn-del-hermano-vm" onclick="event.stopPropagation();confirmarEliminarVM('${h.id}')" aria-label="Eliminar a ${esc(h.nombre)}">✕</button>
       </div>
     </div>`;
   }).join('');
@@ -4058,7 +4058,8 @@ window.toggleActivoHermanoVM = async function() {
   } catch(e) { uiToast('Error: ' + e.message, 'error'); }
 };
 
-window.confirmarEliminarVM = async function(id, nombre) {
+window.confirmarEliminarVM = async function(id) {
+  const nombre = esc(publicadores.find(p => p.id === id)?.nombre || 'este hermano');
   const ok = await uiConfirm({
     title: 'Eliminar hermano',
     msg: `¿Eliminar a ${nombre}? Esta acción no se puede deshacer.`,

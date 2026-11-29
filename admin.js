@@ -845,7 +845,7 @@ function renderCiudadesExtra() {
         <input class="ce-nombre gc-label" value="${c.nombre}" placeholder="Nombre de la ciudad (ej: Ataliva Roca)" style="flex:1;">
         <button class="btn-remove-grupo" onclick="removeCiudadExtra(${i})" title="Eliminar">×</button>
       </div>
-      <div class="kml-drop kml-drop-sm" onclick="document.getElementById('ce-kml-${i}').click()">
+      <div class="kml-drop kml-drop-sm" onclick="document.getElementById('ce-kml-${i}').click()" role="button" tabindex="0">
         ${c.territories
           ? `<span style="color:var(--k-tx-5dcaa5, #5DCAA5);font-size:12px;">✓ ${c.territories.length} territorios cargados (IDs +${c.offset})</span>`
           : `<span style="font-size:12px;color:var(--k-tx-888888, #888);">Subir KML · se numeran desde 1, se guardan con ID +${c.offset}</span>`}

@@ -754,7 +754,7 @@ function renderHistorialMesesAnteriores(meses) {
         <span class="hist-header-cell">Est</span>
       </div>
       ${meses.map(m => `
-        <div class="hist-row" data-mes="${m.id}" onclick="irAMes('${m.id}')">
+        <div class="hist-row" data-mes="${m.id}" onclick="irAMes('${m.id}')" role="button" tabindex="0">
           <span class="hist-mes">${fmtMes(m.id)}</span>
           <span class="hist-val">${fmtTiempo(m.minutos || 0)}</span>
           <span class="hist-val">${fmtTiempo(m.ldcMinutos || 0)} <span class="hist-val-dim">ldc</span></span>
@@ -953,7 +953,11 @@ function renderMetas() {
     </div>`;
 }
 
+// Nombre de cada contacto por id: el botón Eliminar pasa solo el id (un nombre con apóstrofo cortaba el onclick)
+const _nombreContacto = new Map();
+
 function renderContactos(tipo, items) {
+  items.forEach(it => _nombreContacto.set(it.id, it.nombre));
   const listEl = document.getElementById(tipo === 'revisita' ? 'revisitas-list' : 'estudios-list');
   if (!items.length) {
     const txt = tipo === 'revisita' ? 'Sin revisitas registradas' : 'Sin estudios registrados';
@@ -961,14 +965,14 @@ function renderContactos(tipo, items) {
     return;
   }
   const filas = items.map(item => `
-    <div class="contact-item" onclick="abrirContacto('${tipo}', '${item.id}')">
+    <div class="contact-item" onclick="abrirContacto('${tipo}', '${item.id}')" role="button" tabindex="0" aria-label="Abrir ${esc(item.nombre)}">
       <div class="contact-item-info">
         <div class="contact-item-nombre">${esc(item.nombre)}</div>
         ${item.notas ? `<div class="contact-item-notas">${esc(item.notas)}</div>` : ''}
       </div>
       <button class="contact-item-del"
-        onclick="event.stopPropagation(); eliminarContacto('${tipo}', '${item.id}', '${esc(item.nombre)}')"
-        title="Eliminar">
+        onclick="event.stopPropagation(); eliminarContacto('${tipo}', '${item.id}')"
+        title="Eliminar" aria-label="Eliminar a ${esc(item.nombre)}">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
           <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="1.7"
                 stroke-linecap="round" stroke-linejoin="round"/>
@@ -1172,7 +1176,8 @@ window.guardarContacto = async function() {
   cargarContactos(_contactoTipo);
 };
 
-window.eliminarContacto = async function(tipo, id, nombre) {
+window.eliminarContacto = async function(tipo, id) {
+  const nombre = esc(_nombreContacto.get(id) || 'este contacto');
   const ok = await window.uiConfirm({
     title: 'Eliminar',
     msg: `¿Eliminar a ${nombre}?`,
