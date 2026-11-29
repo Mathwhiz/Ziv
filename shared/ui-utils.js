@@ -1314,6 +1314,25 @@ window.uiAlert = function(msg, title = 'Atención') {
   };
 })();
 
+/* ─────────────────────────────────────────
+   LIMPIEZA DEL SALÓN — rotación semanal por grupos
+   congregaciones/{id}.limpieza = { grupos: ['1',…,'7'], refLunes: 'AAAA-MM-DD', refGrupo: '5' }
+   (la semana que empieza el lunes refLunes le tocó a refGrupo; cada semana pasa al siguiente de la lista)
+   zivGrupoLimpieza(limpieza, fecha?) → id del grupo de la semana de esa fecha (hoy si no se pasa), o null
+───────────────────────────────────────── */
+window.zivGrupoLimpieza = function(limpieza, fecha = new Date()) {
+  const grupos = limpieza?.grupos;
+  if (!Array.isArray(grupos) || !grupos.length || !/^\d{4}-\d{2}-\d{2}$/.test(limpieza.refLunes || '')) return null;
+  const ini = grupos.indexOf(String(limpieza.refGrupo));
+  if (ini < 0) return null;
+  const [y, m, d] = limpieza.refLunes.split('-').map(Number);
+  const ref = Date.UTC(y, m - 1, d);
+  const lunes = Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate() - ((fecha.getDay() + 6) % 7));
+  const semanas = Math.round((lunes - ref) / 604800000);
+  const n = grupos.length;
+  return grupos[(((ini + semanas) % n) + n) % n];
+};
+
 // Escapa texto de usuario para meterlo en innerHTML (único lugar: no redefinir en los módulos)
 window.esc = function(v) {
   return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');

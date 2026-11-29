@@ -568,6 +568,7 @@ async function cargarVistaGrupos() {
   loading.style.display = '';
   board.innerHTML = '';
 
+  pintarLimpieza();
   try {
     const snap = await getDocs(pubCol());
     _gruposPubs = snap.docs.map(d => ({ id: d.id, ...d.data(), roles: d.data().roles || [] }));
@@ -578,6 +579,22 @@ async function cargarVistaGrupos() {
   } finally {
     loading.style.display = 'none';
   }
+}
+
+// Limpieza del Salón (congregaciones/{id}.limpieza, rotación semanal — ver zivGrupoLimpieza en ui-utils)
+async function pintarLimpieza() {
+  const el = document.getElementById('grupos-limpieza');
+  if (!el) return;
+  try {
+    const snap = await getDoc(doc(db, 'congregaciones', CONGRE_ID));
+    const limpieza = snap.exists() ? snap.data().limpieza : null;
+    const esta = zivGrupoLimpieza(limpieza);
+    if (!esta) { el.style.display = 'none'; return; }
+    const prox = new Date(); prox.setDate(prox.getDate() + 7);
+    el.innerHTML = `<span aria-hidden="true">🧹</span><span>Limpieza del Salón: esta semana <b>${esc(labelGrupo(esta))}</b>`
+      + ` · la que viene ${esc(labelGrupo(zivGrupoLimpieza(limpieza, prox)))}</span>`;
+    el.style.display = '';
+  } catch (e) { el.style.display = 'none'; }
 }
 
 function labelGrupo(grupoId) {

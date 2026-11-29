@@ -799,3 +799,8 @@ body.light-mode .zoom-tx-azul, body.light-mode .zoom-uso { color: #1a5fb4 !impor
 
 /* Fila de encargado: ahora es <button> (accesibilidad), ocupa el ancho como cuando era div */
 .resp-row { width: 100%; }
+
+/* Limpieza del Salón (Grupos) */
+.grupos-limpieza { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--text-secondary);
+  background: var(--bg-card); border: 1px solid var(--border-primary); border-radius: 11px; padding: 10px 14px; margin-bottom: 12px; }
+.grupos-limpieza b { color: var(--text-primary); }

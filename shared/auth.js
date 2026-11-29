@@ -29,6 +29,8 @@ let _user      = null;   // { ...campos Firestore, _firebaseUser }
 let _authReady = false;
 let _lastAuthError = null;   // S148: ultimo error al cargar/crear el doc (ver window.lastAuthError)
 const _waiters = [];     // resolvers en espera de que auth esté listo
+let _fresco = false;     // true cuando _user ya viene de Firestore (no de la caché del dispositivo)
+const _frescoWaiters = [];
 
 function normalizeAppRoles(data) {
   if (Array.isArray(data?.appRoles)) return data.appRoles;
@@ -39,26 +41,36 @@ function normalizeAppRoles(data) {
 
 const SELF_PROFILE_FIELDS = ['displayName', 'photoURL', 'birthDate', 'sexo', 'primerLogin', 'terminosAceptados', 'terminosVersion', 'terminosFecha', 'tutorialVisto'];
 
-// ── Caché de sesión (sessionStorage) ─────────────────────────────
+// ── Caché del usuario ────────────────────────────────────────────
 // Permite que authGuard resuelva inmediatamente en cada cambio de página
-// sin esperar el getDoc de Firestore. Se invalida al cerrar la pestaña.
-function _getCachedUser(uid) {
+// sin esperar el getDoc de Firestore.
+// Desde 2026-11-29 vive en localStorage (antes sessionStorage): así también sirve al abrir la app de cero,
+// no solo al pasar de una página a otra. Se borra al cerrar sesión (onAuthStateChanged con null).
+function _leerCache() {
   try {
-    const raw = sessionStorage.getItem('_zivUserCache');
-    if (!raw) return null;
-    const cached = JSON.parse(raw);
-    return cached.uid === uid ? cached : null;
+    const raw = localStorage.getItem('_zivUserCache') || sessionStorage.getItem('_zivUserCache');
+    return raw ? JSON.parse(raw) : null;
   } catch { return null; }
+}
+function _getCachedUser(uid) {
+  const cached = _leerCache();
+  return cached && cached.uid === uid ? cached : null;
 }
 function _setCachedUser(user) {
   try {
     const { _firebaseUser, ...data } = user; // no serializar el objeto Firebase
-    sessionStorage.setItem('_zivUserCache', JSON.stringify(data));
+    localStorage.setItem('_zivUserCache', JSON.stringify(data));
+    sessionStorage.removeItem('_zivUserCache');
   } catch {}
 }
 function _clearUserCache() {
-  sessionStorage.removeItem('_zivUserCache');
+  try { localStorage.removeItem('_zivUserCache'); sessionStorage.removeItem('_zivUserCache'); } catch {}
 }
+// Último usuario conocido en este dispositivo, para pintar el menú antes de que Firebase recupere la
+// sesión (eso tarda ~0,5 s y las tarjetas aparecían recién ahí). Solo lo usa hasPermission mientras
+// !_authReady; las pantallas y los guards siguen esperando la sesión real.
+const _provisorio = _leerCache();
+window.zivUsuarioProvisorio = () => (_authReady ? null : _provisorio);
 
 // ── Normalización de strings para matching ────────────────────────
 function normalize(str) {
@@ -217,8 +229,11 @@ onAuthStateChanged(auth, async (fbUser) => {
     if (!_authReady) _user = null;
   } finally {
     _authReady = true;
+    _fresco = true;
     _waiters.forEach(resolve => resolve(_user)); // no-op si ya se resolvió desde caché
     _waiters.length = 0;
+    _frescoWaiters.forEach(resolve => resolve(_user));
+    _frescoWaiters.length = 0;
     if (typeof window.updateSessionHeader === 'function') window.updateSessionHeader(_user);
     window.dispatchEvent(new CustomEvent('authStateChanged', { detail: { user: _user, error: _lastAuthError } }));
   }
@@ -229,6 +244,13 @@ onAuthStateChanged(auth, async (fbUser) => {
 /** Devuelve una Promise que resuelve cuando onAuthStateChanged disparó por primera vez. */
 window.waitForAuth = () =>
   _authReady ? Promise.resolve(_user) : new Promise(r => _waiters.push(r));
+
+/**
+ * Como waitForAuth, pero espera el doc leído de Firestore (no la caché del dispositivo, que puede tener días:
+ * p. ej. dice «pendiente» y el admin ya lo aprobó). Para decisiones que no deben tomarse con datos viejos.
+ */
+window.waitForAuthFresco = () =>
+  _fresco ? Promise.resolve(_user) : new Promise(r => _frescoWaiters.push(r));
 
 /** Usuario actual (null si no está logueado). */
 Object.defineProperty(window, 'currentUser', { get: () => _user });
@@ -245,8 +267,9 @@ window.lastAuthError = () => _lastAuthError;
  * @param {string} feature — key de PERMISOS (ej: 'acceso_territorios')
  */
 window.hasPermission = (feature) => {
-  if (!_user) return false;
-  const roles = normalizeAppRoles(_user);
+  const u = _user || (_authReady ? null : _provisorio);
+  if (!u) return false;
+  const roles = normalizeAppRoles(u);
   // Todo usuario aprobado (cualquier rol que no sea pendiente/anónimo) tiene al menos lo del publicador:
   // un encargado_grupo o encargado_edificios "solo" también ve Asignaciones, VM, etc.
   const aprobado = roles.some(r => r !== 'pendiente' && r !== 'anonimo' && PERMISOS[r]);
@@ -261,7 +284,9 @@ window.hasPermission = (feature) => {
  */
 window.authGuard = async (feature) => {
   await window.waitForAuth();
-  const allowed = window.hasPermission(feature);
+  let allowed = window.hasPermission(feature);
+  // Con la caché se deja pasar rápido, pero no se rebota: puede ser vieja (lo aprobaron después)
+  if (!allowed && !_fresco) { await window.waitForAuthFresco(); allowed = window.hasPermission(feature); }
   console.log('[authGuard]', feature, {
     uid:        _user?.uid        ?? null,
     appRol:     _user?.appRol     ?? null,

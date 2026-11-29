@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Ziv">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="../shared/styles-base.css?v=1.6">
-  <link rel="stylesheet" href="/hermanos/styles.css?v=2.9">
+  <link rel="stylesheet" href="/hermanos/styles.css?v=3.0">
 </head>
 <body class="ziv-booting">
 <div class="ziv-boot loading-wrap"><div class="spinner"></div><div class="loading-txt">Cargando…</div></div>
@@ -175,6 +175,7 @@
       <div class="loading-txt">Cargando grupos…</div>
     </div>
 
+    <div id="grupos-limpieza" class="grupos-limpieza" style="display:none;"></div>
     <div id="grupos-board"></div>
 
     <a href="#" class="cs-back-btn" onclick="showView('view-menu');return false;">← Volver</a>
@@ -472,7 +473,7 @@
 </div><!-- /.app -->
 
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js');</script>
-<script src="../shared/ui-utils.js?v=4.3"></script>
+<script src="../shared/ui-utils.js?v=4.4"></script>
 <script type="module" src="/hermanos/app.js"></script>
 </body>
 </html>

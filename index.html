@@ -1774,7 +1774,7 @@
     }
     syncInstallButtons();
   </script>
-  <script src="shared/ui-utils.js?v=4.3"></script>
+  <script src="shared/ui-utils.js?v=4.4"></script>
   <script src="shared/tutorial.js?v=2"></script>
   <script type="module">
     import { db } from './shared/firebase.js';
@@ -2329,6 +2329,19 @@
 
     function syncMenuCards() {
       const user = window.currentUser;
+      pintarTarjetas(user);
+
+      const pendiente = !!user && !user.isAnonymous && (user.appRoles || [user.appRol]).includes('pendiente');
+      const aviso = document.getElementById('menu-pendiente');
+      if (aviso) aviso.style.display = pendiente ? '' : 'none';
+      programarTutorial(user, pendiente);
+      cargarZoom(user, pendiente);
+      cargarResumen(user, pendiente);
+    }
+
+    // Solo qué tarjetas de módulo se ven. Al arrancar se llama con el último usuario conocido en este
+    // dispositivo (zivUsuarioProvisorio), así no hay que esperar a que Firebase recupere la sesión.
+    function pintarTarjetas(user) {
 
       // Admin: solo admin_general
       const cardAdmin = document.getElementById('menu-card-admin');
@@ -2370,13 +2383,6 @@
           cardVm.querySelector('.cs-nav-sub').textContent = 'Programa de la reunión semanal';
         }
       }
-
-      const pendiente = !!user && !user.isAnonymous && (user.appRoles || [user.appRol]).includes('pendiente');
-      const aviso = document.getElementById('menu-pendiente');
-      if (aviso) aviso.style.display = pendiente ? '' : 'none';
-      programarTutorial(user, pendiente);
-      cargarZoom(user, pendiente);
-      cargarResumen(user, pendiente);
     }
 
     // ── Zoom (shared/zoom.js): reuniones y telefónicas con «Unirse» desde 15 min antes ──
@@ -2534,6 +2540,16 @@
             items.push({ fecha: c.fecha, c: '#0DB6CC', ic: '🗣️', t: 'Discurso' + (c.discursoNumero ? ' N.º ' + c.discursoNumero : '') + (c.congregacionNombre ? ' en ' + c.congregacionNombre : ''), s: c.discursoTitulo || 'Conferencia', href: 'conferencias/index.html' });
           });
         })) : null,
+        // Limpieza del Salón: rotación semanal por grupos (congregaciones/{id}.limpieza, ver zivGrupoLimpieza)
+        tarea(Promise.all([fichaP, getDoc(doc(db, 'congregaciones', cid))]).then(([ficha, cSnap]) => {
+          const g = ficha?.grupoId, limpieza = cSnap.exists() ? cSnap.data().limpieza : null;
+          if (!g || !limpieza) return;
+          const prox = new Date(lunes); prox.setDate(prox.getDate() + 7);
+          if (zivGrupoLimpieza(limpieza) === String(g))
+            items.push({ fecha: null, c: '#5B8DDE', ic: '🧹', t: 'Limpieza del Salón', s: 'Le toca a tu grupo esta semana' });
+          else if (zivGrupoLimpieza(limpieza, prox) === String(g))
+            items.push({ fecha: resIso(prox), c: '#5B8DDE', ic: '🧹', t: 'Limpieza del Salón', s: 'Le toca a tu grupo la semana que viene' });
+        })),
         // Edificios a su cargo (solo quien ve Edificios: las reglas no se lo dejan leer a nadie más)
         window.hasPermission?.('acceso_edificios') ? tarea(getDocs(query(col('edificios'), where('asignado.pubId', '==', pubId))).then(snap => {
           snap.forEach(d => items.push({ fecha: null, c: '#A3B84C', ic: '🏢', t: d.data().direccion || 'Edificio', s: 'Edificio a tu cargo', href: 'edificios/index.html' }));
@@ -2566,9 +2582,11 @@
       lista.innerHTML = hoyHtml + (items.length ? '<div class="resumen-list">' + items.map((x, i) => {
         const pronto = x.fecha && x.fecha <= en(2);
         const extra = ocultas && i >= RES_MAX ? ' res-extra' : '';
-        return `<a class="res-it${pronto ? ' pronto' : ''}${extra}" href="${x.href}" style="--rc:${x.c}">
+        // Sin href (p. ej. la limpieza del Salón: no hay módulo al que ir) va como renglón que no se toca
+        const tag = x.href ? 'a' : 'div';
+        return `<${tag} class="res-it${pronto ? ' pronto' : ''}${extra}"${x.href ? ` href="${x.href}"` : ''} style="--rc:${x.c}">
           ${bloqueFecha(x.fecha)}
-          <span class="res-tx"><span class="res-t">${window.esc(x.t)}</span><span class="res-s"><span aria-hidden="true">${x.ic}</span> ${window.esc(x.s)}</span></span></a>`;
+          <span class="res-tx"><span class="res-t">${window.esc(x.t)}</span><span class="res-s"><span aria-hidden="true">${x.ic}</span> ${window.esc(x.s)}</span></span></${tag}>`;
       }).join('') + (ocultas ? `<button type="button" class="res-mas" aria-expanded="false" data-n="${ocultas}">Mostrar ${ocultas} más</button>` : '')
         + '</div>' : (hoyHtml ? '' : '<div class="res-vacio">Sin novedades en los próximos días</div>'));
       lista.querySelector('.res-mas')?.addEventListener('click', e => {
@@ -2688,16 +2706,21 @@
     }
 
     async function navegarDespuesDeAuth(nombre, color) {
-      const user = await window.waitForAuth();
-      if (!user) {
+      const rapido = await window.waitForAuth();   // puede venir de la caché del dispositivo
+      if (!rapido) {
         mostrarViewAuth(nombre);
         return;
       }
+      mostrarMenu(nombre, color, { skipIfVisible: true });
+      pintarTarjetas(rapido);
+      // Lo demás (perfil incompleto, aviso de pendiente, tutorial, resumen) con el doc fresco: la caché puede
+      // tener días (p. ej. dice «pendiente» y el admin ya lo aprobó)
+      const user = await window.waitForAuthFresco();
+      if (!user) { mostrarViewAuth(nombre); return; }
       if (necesitaCompletarPerfil(user)) {
         window.location.href = '/perfil.html';
         return;
       }
-      mostrarMenu(nombre, color, { skipIfVisible: true });
       syncMenuCards();
     }
 
@@ -2772,6 +2795,8 @@
         }
         menuBootShown = true;
         mostrarMenu(savedNombre, savedColor, { skipAnim: true });
+        const provisorio = window.zivUsuarioProvisorio?.();
+        if (provisorio) pintarTarjetas(provisorio);
         navegarDespuesDeAuth(savedNombre, savedColor);
       } else {
         cargarCongres();
@@ -2786,6 +2811,8 @@
       }
       menuBootShown = true;
       mostrarMenu(savedNombre, savedColor, { skipAnim: true });
+      const provisorio = window.zivUsuarioProvisorio?.();
+      if (provisorio) pintarTarjetas(provisorio);
       navegarDespuesDeAuth(savedNombre, savedColor);
     } else {
       cargarCongres();
