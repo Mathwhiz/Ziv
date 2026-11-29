@@ -383,8 +383,10 @@ const RESP_PRECURSORES = [
 async function cargarResponsabilidades() {
   const loading = document.getElementById('resp-loading');
   const content = document.getElementById('resp-content');
-  if (loading) loading.style.display = '';
+  // El error se muestra en el lugar del cargador: se vuelve a poner el giro en cada intento
+  if (loading) { loading.className = 'loading-wrap'; loading.innerHTML = '<div class="spinner"></div><div class="loading-txt">Cargando…</div>'; loading.style.display = ''; }
   if (content) content.style.display = 'none';
+  let fallo = false;
   try {
     const snap = await getDocs(pubCol());
     _respPubs = snap.docs
@@ -392,10 +394,11 @@ async function cargarResponsabilidades() {
       .sort((a, b) => norm(a.nombre).localeCompare(norm(b.nombre)));
     renderResponsabilidades();
   } catch(e) {
-    uiToast('Error al cargar: ' + e.message, 'error');
+    fallo = true;
+    if (loading) { loading.className = ''; uiErrorCarga(loading, e, { reintentar: cargarResponsabilidades, que: 'los hermanos' }); }
   } finally {
-    if (loading) loading.style.display = 'none';
-    if (content) content.style.display = '';
+    if (!fallo && loading) loading.style.display = 'none';
+    if (!fallo && content) content.style.display = '';
   }
 }
 
@@ -548,8 +551,7 @@ async function cargarYMostrar() {
     publicadores.sort((a, b) => norm(a.nombre).localeCompare(norm(b.nombre)));
     filtrarLista();
   } catch(e) {
-    document.getElementById('hermanos-list').innerHTML =
-      `<div class="error-wrap">Error al cargar: ${e.message}</div>`;
+    uiErrorCarga(document.getElementById('hermanos-list'), e, { reintentar: cargarYMostrar, que: 'la lista de hermanos' });
   }
 }
 
@@ -572,7 +574,7 @@ async function cargarVistaGrupos() {
     _gruposPubs.sort((a, b) => norm(a.nombre).localeCompare(norm(b.nombre)));
     renderVistaGrupos();
   } catch (e) {
-    board.innerHTML = `<div class="empty-state">Error al cargar grupos: ${esc(e.message)}</div>`;
+    uiErrorCarga(board, e, { reintentar: cargarVistaGrupos, que: 'los grupos' });
   } finally {
     loading.style.display = 'none';
   }
@@ -1327,7 +1329,7 @@ window.abrirDuplicados = async function() {
     publicadores.sort((a, b) => norm(a.nombre).localeCompare(norm(b.nombre)));
   } catch(e) {
     loading.style.display = 'none';
-    el.innerHTML = `<div class="error-wrap">Error: ${e.message}</div>`;
+    uiErrorCarga(el, e, { reintentar: () => window.abrirDuplicados(), que: 'la lista de hermanos' });
     return;
   }
   loading.style.display = 'none';
@@ -1469,7 +1471,7 @@ async function refreshChatNotas() {
     listEl.style.display = '';
   } catch(err) {
     if (loadEl) loadEl.style.display = 'none';
-    if (errEl) { errEl.innerHTML = `<div class="error-wrap" style="margin:8px 12px;font-size:12px;">Error: ${err.message}</div>`; errEl.style.display = ''; }
+    if (errEl) { errEl.style.display = ''; uiErrorCarga(errEl, err, { reintentar: refreshChatNotas, compacto: true, que: 'las notas' }); }
   }
 }
 

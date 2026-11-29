@@ -491,8 +491,8 @@ async function cargarHistorial(render = true) {
       renderMetas();
       renderStats();
     }
-  } catch {
-    cont.innerHTML = '<div class="hist-empty">Error al cargar el historial</div>';
+  } catch (e) {
+    uiErrorCarga(cont, e, { reintentar: () => cargarHistorial(render), compacto: true, que: 'el historial' });
   }
 }
 
@@ -515,8 +515,8 @@ async function cargarContactos(tipo) {
     snap.forEach(d => items.push({ id: d.id, ...d.data() }));
     items.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es'));
     renderContactos(tipo, items);
-  } catch {
-    listEl.innerHTML = '<div class="hist-empty">Error al cargar</div>';
+  } catch (e) {
+    uiErrorCarga(listEl, e, { reintentar: () => cargarContactos(tipo), compacto: true });
   }
 }
 
@@ -1414,8 +1414,7 @@ async function cargarSalidasSemana() {
 
     wrap.innerHTML = html;
   } catch (err) {
-    wrap.innerHTML = `<div class="salidas-semana-empty">Error al cargar salidas.</div>`;
-    console.error('[predicacion] cargarSalidasSemana:', err);
+    uiErrorCarga(wrap, err, { reintentar: () => cargarSalidasSemana(), que: 'las salidas' });
   }
 }
 

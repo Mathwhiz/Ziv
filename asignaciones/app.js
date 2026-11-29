@@ -139,8 +139,8 @@ function privateModuleConfigRef() {
     const btnEnc = document.getElementById('btn-encargado-asig');
     if (btnEnc) btnEnc.style.display = puedeVerComoEncargado() ? '' : 'none';
   } catch(e) {
-    errorPrograma(e);
-    await uiAlert('Error al cargar la configuración: ' + e.message, 'Error');
+    // Falló la carga inicial (config + programa): reintentar es volver a arrancar el módulo
+    errorPrograma(e, () => location.reload());
   }
 })();
 
@@ -496,9 +496,8 @@ const DIA_CORTO = { 'Lunes': 'Lun', 'Martes': 'Mar', 'Miércoles': 'Mié', 'Juev
 let progDesde = -2, progHasta = 5;   // semanas respecto de la actual (se amplían con los botones)
 let miNombre = null;                 // nombre del publicador vinculado, tal como figura en el programa
 
-function errorPrograma(e) {
-  document.getElementById('prog-cont').innerHTML =
-    `<div class="error-wrap">Error al cargar: ${esc(e.message)}. <button class="btn-secondary" style="font-size:12px;padding:4px 10px;margin-left:8px;" onclick="goToCover()">Reintentar</button></div>`;
+function errorPrograma(e, reintentar = goToCover) {
+  uiErrorCarga(document.getElementById('prog-cont'), e, { reintentar, que: 'el programa' });
 }
 
 function esMiNombre(nombre) {
@@ -769,7 +768,7 @@ async function cargarEditar() {
   } catch(err) {
     hide('editar-loading');
     const cont = document.getElementById('editar-content');
-    if (cont) cont.innerHTML = `<div class="error-wrap">Error: ${err.message}</div>`;
+    if (cont) uiErrorCarga(cont, err, { reintentar: cargarEditar, que: 'la semana' });
   }
 }
 

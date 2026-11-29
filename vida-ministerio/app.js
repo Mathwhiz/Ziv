@@ -822,7 +822,7 @@ async function cargarSemanas({ silencioso = false } = {}) {
       if (silencioso) window.scrollTo(0, y);
     }
   } catch(e) {
-    if (!silencioso) list.innerHTML = `<div class="error-wrap">Error al cargar: ${e.message}</div>`;
+    if (!silencioso) uiErrorCarga(list, e, { reintentar: () => cargarSemanas(), que: 'las semanas' });
   }
 }
 
@@ -845,7 +845,7 @@ async function cargarProgramaPublico() {
     }
     el.innerHTML = banner + renderSemanaPublico(snap.data());
   } catch(e) {
-    el.innerHTML = `<div class="error-wrap">Error: ${e.message}</div>`;
+    uiErrorCarga(el, e, { reintentar: () => cargarProgramaPublico(), que: 'el programa' });
   }
 }
 
@@ -3496,7 +3496,7 @@ window.goToS89 = async function() {
       .sort((a, b) => a.fecha.localeCompare(b.fecha));
     renderS89Meses();
   } catch (e) {
-    cont.innerHTML = `<div class="error-wrap">Error al cargar: ${esc(e.message)}</div>`;
+    uiErrorCarga(cont, e, { reintentar: () => window.goToS89(), que: 'los papelitos' });
   }
 };
 
@@ -3621,8 +3621,7 @@ window.exportarSemanaActualASheets = function() {
   } catch(e) {
     console.error('Error al inicializar:', e);
     if (conPortada) showView('view-cover');
-    else document.getElementById('pub-contenido').innerHTML =
-      `<div class="error-wrap">Error al cargar: ${esc(e.message)}</div>`;
+    else uiErrorCarga(document.getElementById('pub-contenido'), e, { reintentar: () => location.reload(), que: 'el programa' });
     window.zivBootListo();
   }
 })();

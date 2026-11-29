@@ -1200,6 +1200,120 @@ window.uiAlert = function(msg, title = 'Atención') {
   });
 })();
 
+/* ─────────────────────────────────────────
+   ERROR DE CARGA — uiErrorCarga(el, err, { reintentar, compacto, que })
+   Un solo aspecto para "no se pudo cargar" (prototipo: ejemplos/error-carga.html).
+   - el: contenedor donde iba el contenido (se reemplaza su innerHTML)
+   - err: el error atrapado (decide el mensaje: sin conexión / sin permiso / otro)
+   - reintentar: función (puede ser async) que vuelve a cargar; sin ella no hay botón
+   - compacto: true = renglón chico (parte de una pantalla); si no, bloque centrado
+   - que: qué se estaba cargando, para el mensaje ("el programa", "las notas"…)
+   Sin conexión, vuelve a probar solo cuando vuelve internet. Color: --spinner-color del módulo.
+───────────────────────────────────────── */
+(function() {
+  const st = document.createElement('style');
+  st.textContent = `
+    .ze { --zc: var(--spinner-color, #7F77DD); text-align: center; padding: 26px 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .ze-ic { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; margin-bottom: 6px;
+      background: color-mix(in srgb, var(--zc) 13%, transparent); color: var(--zc); }
+    .ze-ic svg { width: 26px; height: 26px; }
+    .ze-t { font-size: 16px; font-weight: 650; color: var(--text-primary, #e8e8e8); }
+    .ze-m { font-size: 13.5px; color: var(--text-secondary, #aaa); max-width: 300px; line-height: 1.45; }
+    .ze-btn { margin-top: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 150px;
+      font: 600 14px system-ui, sans-serif; border: 0; cursor: pointer; background: var(--zc); color: #fff; padding: 10px 20px; border-radius: 12px; }
+    .ze-btn:disabled, .zr-btn:disabled { opacity: .75; cursor: default; }
+    .ze-btn svg { width: 16px; height: 16px; }
+    .ze-auto { font-size: 12px; color: var(--text-muted, #888); margin-top: 4px; display: flex; align-items: center; gap: 6px; }
+    .ze-auto::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #EF9F27; animation: zePulso 1.6s ease-in-out infinite; }
+    .ze-det { margin-top: 10px; font-size: 12px; color: var(--text-muted, #888); max-width: 100%; }
+    .ze-det summary { cursor: pointer; list-style: none; }
+    .ze-det summary::-webkit-details-marker { display: none; }
+    .ze-det summary::after { content: ' ›'; }
+    .ze-det[open] summary::after { content: ' ⌄'; }
+    .ze-det code { display: block; margin-top: 6px; padding: 8px 10px; background: var(--bg-input, #1a1c1f); border-radius: 8px;
+      font-size: 11.5px; text-align: left; word-break: break-word; color: var(--text-secondary, #aaa); }
+    .zr { --zc: var(--spinner-color, #7F77DD); display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-radius: 12px;
+      background: var(--bg-card, #232628); border: 1px solid var(--border-primary, #2e3033); text-align: left; }
+    .zr-ic { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+      background: color-mix(in srgb, var(--zc) 13%, transparent); color: var(--zc); }
+    .zr-ic svg { width: 18px; height: 18px; }
+    .zr-tx { flex: 1; min-width: 0; }
+    .zr-t { font-size: 14px; font-weight: 600; color: var(--text-primary, #e8e8e8); }
+    .zr-m { font-size: 12.5px; color: var(--text-muted, #888); margin-top: 1px; }
+    .zr-btn { flex: 0 0 auto; font: 600 13px system-ui, sans-serif; cursor: pointer; display: inline-flex; gap: 6px; align-items: center;
+      border: 1px solid color-mix(in srgb, var(--zc) 45%, transparent); background: color-mix(in srgb, var(--zc) 12%, transparent);
+      color: var(--zc); padding: 8px 12px; border-radius: 10px; }
+    .zr-btn svg { width: 14px; height: 14px; }
+    body.light-mode .zr-btn { color: color-mix(in srgb, var(--zc) 70%, #1d1e22); }
+    .ze-gira { animation: zeGira .8s linear infinite; }
+    @keyframes zeGira { to { transform: rotate(360deg); } }
+    @keyframes zePulso { 50% { opacity: .3; } }`;
+  document.head.appendChild(st);
+
+  const IC = {
+    red: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 017 0"/><path d="M5 12.9a10 10 0 015.2-2.8"/><path d="M14 10.2a10 10 0 015 2.7"/><path d="M1.5 9a15 15 0 014.7-2.8"/><path d="M12 20h.01"/></svg>',
+    srv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H8a5 5 0 11.9-9.9A6 6 0 0120 11.5 3.8 3.8 0 0117.5 19z"/><path d="M12 11v3"/><path d="M12 17h.01"/></svg>',
+    perm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>',
+    re: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
+  };
+
+  function tipoDe(err) {
+    const code = String(err?.code || '').toLowerCase();
+    const msg = String(err?.message || err || '').toLowerCase();
+    if (code.includes('permission') || msg.includes('insufficient permissions')) return 'perm';
+    if (!navigator.onLine || code.includes('unavailable') || /offline|failed to fetch|network|internet/.test(msg)) return 'red';
+    return 'srv';
+  }
+
+  window.uiErrorCarga = function(el, err, { reintentar = null, compacto = false, que = '' } = {}) {
+    if (!el) return;
+    if (err) console.error('[carga]', err);
+    const tipo = tipoDe(err);
+    const algo = que || 'esto';
+    const T = {
+      red:  { t: 'Sin conexión',      m: `No pudimos traer ${algo}. Revisá que tengas datos o wifi.`, c: 'Revisá tu conexión.' },
+      srv:  { t: 'No se pudo cargar', m: `Algo falló al traer ${algo}. Probá de nuevo en un rato.`,  c: 'Probá de nuevo en un rato.' },
+      perm: { t: 'No tenés acceso',   m: 'Tu cuenta no puede ver esta parte. Si creés que es un error, avisale a un encargado.', c: 'Pedíselo a un encargado.' },
+    }[tipo];
+    const conBoton = typeof reintentar === 'function' && tipo !== 'perm';
+    const det = err ? esc(err.code ? `${err.code}: ${err.message || ''}` : (err.message || String(err))) : '';
+
+    el.innerHTML = compacto
+      ? `<div class="zr" role="alert"><div class="zr-ic">${IC[tipo]}</div><div class="zr-tx"><div class="zr-t">${T.t}</div><div class="zr-m">${T.c}</div></div></div>`
+      : `<div class="ze" role="alert"><div class="ze-ic">${IC[tipo]}</div><div class="ze-t">${T.t}</div><div class="ze-m">${T.m}</div></div>`;
+    const caja = el.firstElementChild;
+    // Algunos contenedores de error arrancan ocultos (style="display:none")
+    if (el.style.display === 'none') el.style.display = '';
+    if (!conBoton) {
+      if (!compacto && det) caja.insertAdjacentHTML('beforeend', `<details class="ze-det"><summary>Detalle</summary><code>${det}</code></details>`);
+      return;
+    }
+
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = compacto ? 'zr-btn' : 'ze-btn';
+    b.innerHTML = IC.re + '<span>Reintentar</span>';
+    let alVolver = null;
+    const probar = async () => {
+      if (alVolver) { window.removeEventListener('online', alVolver); alVolver = null; }
+      if (!caja.isConnected) return;
+      b.disabled = true;
+      b.querySelector('svg').classList.add('ze-gira');
+      b.querySelector('span').textContent = 'Reintentando…';
+      try { await reintentar(); }
+      catch (e) { uiErrorCarga(el, e, { reintentar, compacto, que }); }
+    };
+    b.onclick = probar;
+    caja.appendChild(b);
+    if (tipo === 'red') {
+      if (!compacto) caja.insertAdjacentHTML('beforeend', '<div class="ze-auto">Vuelve a probar solo cuando haya conexión</div>');
+      alVolver = () => { if (caja.isConnected) probar(); };
+      window.addEventListener('online', alVolver, { once: true });
+    }
+    if (!compacto && det) caja.insertAdjacentHTML('beforeend', `<details class="ze-det"><summary>Detalle</summary><code>${det}</code></details>`);
+  };
+})();
+
 // Escapa texto de usuario para meterlo en innerHTML (único lugar: no redefinir en los módulos)
 window.esc = function(v) {
   return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');

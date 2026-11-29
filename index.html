@@ -1774,7 +1774,7 @@
     }
     syncInstallButtons();
   </script>
-  <script src="shared/ui-utils.js?v=4.2"></script>
+  <script src="shared/ui-utils.js?v=4.3"></script>
   <script src="shared/tutorial.js?v=2"></script>
   <script type="module">
     import { db } from './shared/firebase.js';
@@ -2749,8 +2749,7 @@
           list.appendChild(card);
         });
       } catch (err) {
-        console.error(err);
-        list.innerHTML = `<div class="error">Error al cargar: ${err.message}</div>`;
+        uiErrorCarga(list, err, { reintentar: cargarCongres, que: 'las congregaciones' });
       }
     }
 

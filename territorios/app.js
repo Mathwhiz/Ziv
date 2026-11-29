@@ -471,8 +471,7 @@ async function cargarGrupos() {
     renderGrupoButtons();
     if (!teniaGrupoGuardado) await resolverGrupoPropio();
   } catch(e) {
-    window.zivBootListo();
-    await uiAlert('Error al cargar la configuración de grupos: ' + e.message, 'Error');
+    uiErrorCarga(document.getElementById('grupos-wrap'), e, { reintentar: cargarGrupos, que: 'los grupos' });
   } finally {
     // La portada aparece con los botones de grupo ya armados (antes se veía vacía y se completaba)
     window.zivBootListo();
@@ -741,8 +740,8 @@ async function goToStep1() {
   } catch(err) {
     hide('terr-loading');
     const errEl = document.getElementById('terr-error');
-    errEl.innerHTML = `<div class="error-wrap">Error al cargar: ${esc(err.message)}. <button class="btn-secondary" style="font-size:12px;padding:4px 10px;margin-left:8px;" onclick="goToStep1()">Reintentar</button></div>`;
     show('terr-error');
+    uiErrorCarga(errEl, err, { reintentar: goToStep1, que: 'los territorios' });
   }
 }
 
@@ -1443,8 +1442,8 @@ async function goToRegistrar() {
   } catch(err) {
     hide('reg-loading');
     const errEl = document.getElementById('reg-error');
-    errEl.innerHTML = `<div class="error-wrap">Error: ${esc(err.message)}. <button class="btn-secondary" style="font-size:12px;padding:4px 10px;margin-left:8px;" onclick="goToRegistrar()">Reintentar</button></div>`;
     show('reg-error');
+    uiErrorCarga(errEl, err, { reintentar: goToRegistrar, que: 'los territorios en progreso' });
   }
 }
 
@@ -1637,8 +1636,8 @@ async function goToInfoGrupo() {
     if (btnInf) btnInf.style.display = 'flex';
   } catch(err) {
     hide('info-loading');
-    document.getElementById('info-error').innerHTML = `<div class="error-wrap">Error: ${err.message}.</div>`;
     show('info-error');
+    uiErrorCarga(document.getElementById('info-error'), err, { reintentar: goToInfoGrupo, que: 'los territorios del grupo' });
   }
 }
 
@@ -1899,7 +1898,9 @@ async function openModal(n) {
   const activeBtn = modal.querySelector(btnClass);
   if (activeBtn) activeBtn.classList.add('active');
 
-  document.getElementById('modal-hist-loading').style.display = '';
+  const histCargando = document.getElementById('modal-hist-loading');
+  histCargando.textContent = 'Cargando...';   // por si quedó el error de un intento anterior
+  histCargando.style.display = '';
   document.getElementById('modal-hist-content').style.display = 'none';
   document.getElementById('modal-edit-form').style.display = 'none';
   _modalPunto = null;
@@ -1923,7 +1924,7 @@ async function openModal(n) {
       actualizarComoLlegar();
     }
   } catch(err) {
-    document.getElementById('modal-hist-loading').textContent = 'Error al cargar historial';
+    uiErrorCarga(document.getElementById('modal-hist-loading'), err, { reintentar: () => openModal(n), compacto: true, que: 'el historial' });
   }
 }
 
@@ -2134,8 +2135,8 @@ async function goToHistorial() {
     show('hist-content');
   } catch(err) {
     hide('hist-loading');
-    document.getElementById('hist-error').innerHTML = `<div class="error-wrap">Error: ${esc(err.message)}</div>`;
     show('hist-error');
+    uiErrorCarga(document.getElementById('hist-error'), err, { reintentar: goToHistorial, que: 'el historial' });
   }
 }
 
@@ -2296,9 +2297,8 @@ async function refreshChatNotas() {
     show('chat-list');
   } catch(err) {
     hide('chat-loading');
-    document.getElementById('chat-error').innerHTML =
-      `<div class="error-wrap" style="margin:8px 12px;font-size:12px;">Error: ${err.message}</div>`;
     show('chat-error');
+    uiErrorCarga(document.getElementById('chat-error'), err, { reintentar: refreshChatNotas, compacto: true, que: 'las notas' });
   }
 }
 
