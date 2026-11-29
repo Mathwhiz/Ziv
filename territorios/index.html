@@ -24,8 +24,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Territorios — Ziv</title>
-<link rel="stylesheet" href="../shared/styles-base.css?v=1.5">
-<link rel="stylesheet" href="/territorios/styles.css?v=2.1">
+<link rel="stylesheet" href="../shared/styles-base.css?v=1.6">
+<link rel="stylesheet" href="/territorios/styles.css?v=2.2">
 </head>
 <body class="ziv-booting">
 <div class="ziv-boot loading-wrap"><div class="spinner"></div><div class="loading-txt">Cargando…</div></div>
@@ -97,7 +97,7 @@
       <div class="modo-titulo">Grupo <span id="modo-grupo-label" style="color:var(--grupo-color,#97C459)">?</span></div>
       <div class="modo-congre-sub">Seleccioná qué querés hacer hoy</div>
 
-      <div class="plan-hero" onclick="goToStep1()">
+      <button type="button" class="plan-hero zb" onclick="goToStep1()">
         <div class="plan-hero-icon">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
             <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" stroke="var(--grupo-color,#378ADD)" stroke-width="2" stroke-linecap="round"/>
@@ -108,10 +108,10 @@
           <div class="plan-hero-sub" id="plan-hero-week">Semana del —</div>
         </div>
         <div class="plan-status-dot sin-plan" id="plan-hero-status">Sin planificar</div>
-      </div>
+      </button>
 
       <div class="modo-grid">
-        <div class="modo-card-v2 mc-reg-v2" onclick="goToRegistrar()">
+        <button type="button" class="modo-card-v2 mc-reg-v2 zb" onclick="goToRegistrar()">
           <div class="mc-icon-v2">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4M7 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2h-2M9 3h6" stroke="#1D9E75" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
@@ -119,8 +119,8 @@
             <div class="mc-title-v2">Registrar territorios</div>
             <div class="mc-sub-v2">Cerrar los de esta semana</div>
           </div>
-        </div>
-        <div class="modo-card-v2 mc-grupo-v2" onclick="goToInfoGrupo()">
+        </button>
+        <button type="button" class="modo-card-v2 mc-grupo-v2 zb" onclick="goToInfoGrupo()">
           <div class="mc-icon-v2">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke="#7F77DD" stroke-width="1.8" stroke-linecap="round"/></svg>
           </div>
@@ -128,8 +128,8 @@
             <div class="mc-title-v2">Ver mi grupo</div>
             <div class="mc-sub-v2">Territorios y configuración</div>
           </div>
-        </div>
-        <div class="modo-card-v2 mc-hist-v2" onclick="goToHistorial()">
+        </button>
+        <button type="button" class="modo-card-v2 mc-hist-v2 zb" onclick="goToHistorial()">
           <div class="mc-icon-v2">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 8v4l3 3M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" stroke="#EF9F27" stroke-width="1.8" stroke-linecap="round"/></svg>
           </div>
@@ -137,8 +137,8 @@
             <div class="mc-title-v2">Ver historial</div>
             <div class="mc-sub-v2">Salidas anteriores</div>
           </div>
-        </div>
-        <div class="modo-card-v2 mc-mapa-v2" onclick="goToMapa()">
+        </button>
+        <button type="button" class="modo-card-v2 mc-mapa-v2 zb" onclick="goToMapa()">
           <div class="mc-icon-v2">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-1.447-.894L15 9m0 8V9m0 0L9 7" stroke="#e88080" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
@@ -146,7 +146,7 @@
             <div class="mc-title-v2">Ver mapa</div>
             <div class="mc-sub-v2">Territorios en el mapa</div>
           </div>
-        </div>
+        </button>
       </div>
 
       <button class="btn-secondary" onclick="cerrarSesion()" style="width:100%;max-width:440px;border-color:rgba(163,45,45,0.2);color:var(--k-tx-9a6060, #9a6060);">Cerrar sesión</button>
@@ -180,10 +180,10 @@
       <div class="chat-panel-body">
         <div class="chat-panel-head">
           <span class="chat-panel-titulo" id="chat-panel-titulo">Notas del Grupo</span>
-          <button class="chat-panel-refresh" onclick="refreshChatNotas()" title="Actualizar">
+          <button class="chat-panel-refresh" onclick="refreshChatNotas()" title="Actualizar" aria-label="Actualizar">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M23 4v6h-6M1 20v-6h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
-          <button class="chat-panel-close" onclick="closeChatPanel()">✕</button>
+          <button class="chat-panel-close" onclick="closeChatPanel()" aria-label="Cerrar">✕</button>
         </div>
 
         <div id="chat-loading" class="loading-wrap" style="padding:1.5rem 0;">
@@ -227,11 +227,11 @@
   <!-- ── INFO GRUPO ── -->
   <div id="view-info" class="view" style="display:none;">
     <div class="info-vh">
-      <div class="info-back" onclick="goToModo()">
+      <button type="button" class="info-back zb" onclick="goToModo()" aria-label="Volver">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#888798" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M19 12H5M12 5l-7 7 7 7"/>
         </svg>
-      </div>
+      </button>
       <div style="flex:1;">
         <div class="va-header-sup" id="info-header-sup">Territorios</div>
         <div class="va-header-title"><span id="info-titulo-prefix">Grupo </span><span id="info-titulo-num" style="color:var(--grupo-color,#97C459)">?</span></div>
@@ -279,7 +279,7 @@
   </div>
 
   <!-- ── MODAL TERRITORIO ── -->
-  <div id="estado-modal" class="estado-modal" style="display:none;" onclick="handleModalBg(event)">
+  <div id="estado-modal" class="estado-modal" style="display:none;" onclick="handleModalBg(event)" aria-labelledby="modal-terr-title modal-terr-sub">
     <div class="modal-sheet">
       <div class="modal-handle"></div>
       <div class="modal-sheet-header">
@@ -287,7 +287,7 @@
           <div class="modal-terr-num" id="modal-terr-title">?</div>
           <div class="modal-terr-sub" id="modal-terr-sub">Territorio</div>
         </div>
-        <button class="modal-close-btn" onclick="closeModal()">✕</button>
+        <button class="modal-close-btn" onclick="closeModal()" aria-label="Cerrar">✕</button>
       </div>
 
       <div class="modal-estado-section">
@@ -382,7 +382,7 @@
       <button type="button" class="tf-volver" onclick="goBackToConfig()" aria-label="Volver a editar">←</button>
       <h1>Revisar y guardar<small id="preview-sub">—</small></h1>
     </div>
-    <div class="tf-img-wrap" id="preview-wrap" onclick="toggleImagenGrande()">
+    <div class="tf-img-wrap" id="preview-wrap" onclick="toggleImagenGrande()" role="button" tabindex="0" aria-label="Ver la imagen grande o chica">
     <div class="card-preview">
       <div class="card-preview-header">
         <div class="card-preview-top">Congregación Sur</div>
@@ -423,7 +423,7 @@
 
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js');</script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="../shared/ui-utils.js?v=4.1"></script>
+<script src="../shared/ui-utils.js?v=4.2"></script>
 <script type="module" src="/territorios/app.js"></script>
 </body>
 </html>

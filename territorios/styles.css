@@ -974,3 +974,6 @@ body.tf-con-pie .chat-fab { bottom: calc(84px + env(safe-area-inset-bottom)); }
   .tf { max-width: 560px; padding-top: 24px; }
   .tf-pie-in { max-width: 560px; }
 }
+
+/* Tarjetas que ahora son <button> (accesibilidad): ocupan su lugar como cuando eran div */
+.modo-card-v2, .va-terr { width: 100%; }

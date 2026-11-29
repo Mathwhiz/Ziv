@@ -796,3 +796,6 @@ body { font-family: system-ui, sans-serif; background: var(--bg-primary); color:
 .zoom-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
 body.light-mode .zoom-tx-azul, body.light-mode .zoom-uso { color: #1a5fb4 !important; }
 .zoom-borrar { background: none; border: none; color: var(--k-tx-d85a30, #D85A30); font: inherit; font-size: 13px; cursor: pointer; padding: 6px; }
+
+/* Fila de encargado: ahora es <button> (accesibilidad), ocupa el ancho como cuando era div */
+.resp-row { width: 100%; }

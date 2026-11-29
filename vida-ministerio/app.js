@@ -3935,7 +3935,7 @@ window.abrirEditarVM = function(id) {
   _lhModalPrivilegiado = (h.roles || []).some(r => r === 'ANCIANO' || r === 'SIERVO_MINISTERIAL');
   _lhModalNoDisp       = Array.isArray(h.noDisponible) ? [...h.noDisponible] : [];
   _lhModalSala         = (h.vmSala === 'principal' || h.vmSala === 'auxiliar') ? h.vmSala : null;
-  document.getElementById('lh-modal-titulo').textContent = esc(h.nombre);
+  document.getElementById('lh-modal-titulo').textContent = h.nombre;   // textContent ya no interpreta HTML
   document.getElementById('lh-modal-nombre').value = h.nombre;
   document.getElementById('lh-modal-status').textContent = '';
   LH_ROLES_VM.forEach(r => {

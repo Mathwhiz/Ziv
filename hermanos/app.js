@@ -413,7 +413,7 @@ function renderResponsabilidades() {
   if (encEl) {
     encEl.innerHTML = encargados.map(rol => {
       const holder = _respPubs.find(p => (p.roles||[]).includes(rol.id));
-      return `<div class="resp-row" onclick="cambiarEncargado('${rol.id}','${esc(rol.label)}')">
+      return `<button type="button" class="resp-row zb" onclick="cambiarEncargado('${rol.id}','${esc(rol.label)}')">
         <div class="resp-row-label">${esc(rol.label)}</div>
         <div class="resp-row-value">
           <span class="${holder ? 'resp-assigned-name' : 'resp-unassigned'}">${holder ? esc(holder.nombre) : 'Sin asignar'}</span>
@@ -421,7 +421,7 @@ function renderResponsabilidades() {
             <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
         </div>
-      </div>`;
+      </button>`;
     }).join('');
   }
 
@@ -435,9 +435,9 @@ function renderResponsabilidades() {
 function renderCategoriaBlock(cat) {
   const holders = _respPubs.filter(p => (p.roles||[]).includes(cat.id));
   const chips = holders.map(p =>
-    `<span class="resp-chip" onclick="quitarCategoriaRol('${cat.id}','${p.id}','${(p.nombre||'').replace(/'/g,"\\'")}')">
-      ${esc(p.nombre)}<span class="resp-chip-x"> ×</span>
-    </span>`
+    `<button type="button" class="resp-chip zb" onclick="quitarCategoriaRol('${cat.id}','${p.id}')" aria-label="Quitar a ${esc(p.nombre)}">
+      ${esc(p.nombre)}<span class="resp-chip-x" aria-hidden="true"> ×</span>
+    </button>`
   ).join('');
   return `<div class="resp-categoria-block">
     <div class="resp-categoria-header">
@@ -514,7 +514,8 @@ window.agregarCategoriaRol = async function(rolId, rolLabelText) {
   }
 };
 
-window.quitarCategoriaRol = async function(rolId, pubId, nombre) {
+window.quitarCategoriaRol = async function(rolId, pubId) {
+  const nombre = esc(_respPubs.find(p => p.id === pubId)?.nombre || 'este hermano');
   const ok = await uiConfirm({
     title: 'Quitar rol',
     msg: `¿Quitar a ${nombre} de esta categoría?`,
@@ -754,11 +755,11 @@ function renderLista(lista) {
       ...vmRoles.map(r     => `<span class="chip chip-vm">${esc(rolLabel(r))}</span>`),
     ].join('');
     const sexoChip = h.sexo === 'H'
-      ? `<span class="chip-sexo chip-sexo-h" onclick="event.stopPropagation();toggleSexo('${h.id}','H')" title="Hombre — clic para cambiar">♂</span>`
+      ? `<button type="button" class="chip-sexo chip-sexo-h zb" onclick="event.stopPropagation();toggleSexo('${h.id}','H')" title="Hombre — clic para cambiar" aria-label="Hombre — cambiar">♂</button>`
       : h.sexo === 'M'
-        ? `<span class="chip-sexo chip-sexo-m" onclick="event.stopPropagation();toggleSexo('${h.id}','M')" title="Mujer — clic para cambiar">♀</span>`
-        : `<span class="chip-sexo chip-sexo-none" onclick="event.stopPropagation();toggleSexo('${h.id}',null)" title="Sin género — clic para asignar">·</span>`;
-    return `<div class="hermano-row" onclick="abrirEditar('${h.id}')">
+        ? `<button type="button" class="chip-sexo chip-sexo-m zb" onclick="event.stopPropagation();toggleSexo('${h.id}','M')" title="Mujer — clic para cambiar" aria-label="Mujer — cambiar">♀</button>`
+        : `<button type="button" class="chip-sexo chip-sexo-none zb" onclick="event.stopPropagation();toggleSexo('${h.id}',null)" title="Sin género — clic para asignar" aria-label="Sin género — asignar">·</button>`;
+    return `<div class="hermano-row" onclick="abrirEditar('${h.id}')" role="button" tabindex="0" aria-label="Editar a ${esc(h.nombre)}">
       <div class="hermano-info">
         <div class="hermano-nombre-row">
           ${sexoChip}
@@ -767,7 +768,7 @@ function renderLista(lista) {
         <div class="hermano-chips">${chips || '<span class="sin-roles">Sin roles</span>'}</div>
       </div>
       <div class="hermano-actions">
-        <button class="btn-del" onclick="event.stopPropagation();confirmarEliminar('${h.id}','${(h.nombre || '').replace(/'/g, "\\'")}')">✕</button>
+        <button class="btn-del" onclick="event.stopPropagation();confirmarEliminar('${h.id}')" aria-label="Eliminar a ${esc(h.nombre)}">✕</button>
       </div>
     </div>`;
   }).join('');
@@ -842,7 +843,7 @@ window.abrirEditar = function(id) {
   if (!h) return;
   editandoId = id;
   _modalSexo = h.sexo || null;
-  document.getElementById('modal-titulo').textContent = esc(h.nombre);
+  document.getElementById('modal-titulo').textContent = h.nombre;   // textContent ya no interpreta HTML
   document.getElementById('modal-nombre').value = h.nombre;
   document.getElementById('modal-status').textContent = '';
   TODOS_LOS_ROLES.forEach(r => {
@@ -1003,7 +1004,8 @@ window.guardarHermano = async function() {
   }
 };
 
-window.confirmarEliminar = async function(id, nombre) {
+window.confirmarEliminar = async function(id) {
+  const nombre = esc(publicadores.find(p => p.id === id)?.nombre || 'este hermano');
   const ok = await uiConfirm({
     title: 'Eliminar hermano',
     msg: `¿Eliminar a ${nombre}? Esta acción no se puede deshacer.`,

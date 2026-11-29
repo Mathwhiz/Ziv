@@ -497,7 +497,8 @@ function renderGrupoButtons() {
       btn.className = 'grupo-btn';
       btn.dataset.grupo = g.id;
       btn.style.flex = '0 1 calc(33.33% - 7px)';
-      btn.innerHTML = `<div class="gbcard-badge">${g.id}</div><div class="gbcard-check">✓</div>`;
+      btn.setAttribute('aria-label', 'Grupo ' + g.id);
+      btn.innerHTML = `<div class="gbcard-badge">${g.id}</div><div class="gbcard-check" aria-hidden="true">✓</div>`;
       btn.onclick = () => selectGrupo(btn, g.id, true);
       _applyGrupoColorToBtn(btn, g.id);
       row.appendChild(btn);
@@ -1775,8 +1776,9 @@ function renderInfoBtn(container, n) {
   const dataEstado = estado === 'no_predica' ? 'nopredica' : (lastDate ? estado : 'sinreg');
   const conductor = t.lastConductor || '';
 
-  const card = document.createElement('div');
-  card.className = 'va-terr';
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'va-terr zb';
   card.dataset.estado = dataEstado;
   card.innerHTML = `
     <div class="va-terr-num">${displayNum}</div>

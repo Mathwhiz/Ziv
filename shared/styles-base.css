@@ -72,3 +72,8 @@ body.ziv-booting .ziv-boot {
    perfil (ui-utils.js lo guarda en localStorage y lo pone inline en <html>, que le gana a esto).
    El min-height compensa el zoom para que 100vh no genere scroll de más. */
 body { zoom: var(--ziv-z, 1); min-height: calc(100vh / var(--ziv-z, 1)) !important; }
+
+/* Tarjeta que es un <button> (accesible por teclado) pero se ve como antes: saca el estilo del navegador.
+   :where() = sin especificidad, así mandan las reglas de cada tarjeta. */
+:where(button.zb) { font: inherit; color: inherit; text-align: inherit; letter-spacing: inherit;
+  background: none; border: 0; padding: 0; margin: 0; }

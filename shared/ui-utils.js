@@ -1002,6 +1002,8 @@ window.uiConfirm = function({ title = '¿Estás seguro?', msg = '', confirmText 
     const icons = { warn: '⚠️', danger: '🗑️', info: 'ℹ️' };
     const overlay = document.createElement('div');
     overlay.className = 'ui-overlay';
+    // Cancelar = no hacer nada; otro texto (Descartar…) es una decisión: Esc no la toma por la persona
+    if (!['Cancelar', 'Cerrar', 'Revisar', 'No'].includes(cancelText)) overlay.setAttribute('data-ziv-sin-esc', '');
     overlay.innerHTML = `
       <div class="ui-modal">
         <div class="ui-modal-icon ${type}"><span>${icons[type] || '⚠️'}</span></div>
@@ -1044,6 +1046,159 @@ window.uiAlert = function(msg, title = 'Atención') {
     overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
   });
 };
+
+/* ─────────────────────────────────────────
+   ACCESIBILIDAD — diálogos, teclado y foco
+   Vale para los modales de este archivo y para los de los módulos (.modal-overlay, .chat-overlay,
+   .estado-modal…), sin tocar cada uno: al abrirse se les pone role="dialog", el foco entra, Tab no
+   se escapa, Esc cierra (botón ✕/Cancelar o, si no hay, como tocar el fondo) y al cerrar el foco
+   vuelve a donde estaba. Un diálogo nuevo que no use esas clases: data-ziv-dialog.
+   Los div con role="button" + tabindex="0" responden a Enter y Espacio.
+───────────────────────────────────────── */
+(function() {
+  const SEL = '.ui-overlay, .bs-overlay, .modal-overlay, .chat-overlay, .chat-edit-modal, .estado-modal, .preview-modal, [data-ziv-dialog]';
+  const CERRAR = '[data-ziv-cerrar], .bs-close-btn, .ui-btn-cancel, .modal-close-btn, .chat-panel-close, .modal-close';
+  const CRUZ = '[data-ziv-cerrar], .bs-close-btn, .modal-close-btn, .chat-panel-close, .modal-close';
+  const FOCO = 'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  const ICONOS = { '‹': 'Anterior', '›': 'Siguiente', '⌫': 'Borrar', '←': 'Volver', '⋯': 'Más opciones' };
+
+  const st = document.createElement('style');
+  st.textContent = `
+    :where(button, a, [role="button"], [tabindex]):focus-visible { outline: 2px solid #9B8FFF; outline-offset: 2px; }
+    [data-ziv-panel]:focus { outline: none; }`;
+  document.head.appendChild(st);
+
+  const abiertos = [];   // [{ el, volver, clave }] — el último es el de arriba
+  const visible = el => el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const enfocables = el => [...el.querySelectorAll(FOCO)].filter(visible);
+  const arriba = () => abiertos[abiertos.length - 1];
+
+  // Los pickers repintan su innerHTML en cada toque: se recuerda qué botón tenía el foco para volver a él
+  function claveDe(b) {
+    if (b.id) return { id: b.id };
+    for (const a of ['data-date', 'data-n', 'data-name', 'data-orden', 'data-del', 'data-clear']) {
+      if (b.hasAttribute(a)) return { a, v: b.getAttribute(a) };
+    }
+    return { cls: b.className, txt: (b.textContent || '').trim() };
+  }
+  function porClave(d) {
+    const k = d.clave; if (!k) return null;
+    const lista = enfocables(d.el);
+    if (k.id) return lista.find(b => b.id === k.id) || null;
+    if (k.a) return lista.find(b => b.getAttribute(k.a) === k.v) || null;
+    return lista.find(b => b.className === k.cls && (b.textContent || '').trim() === k.txt) || null;
+  }
+  function panel(el) {
+    const p = el.firstElementChild || el;
+    if (!p.hasAttribute('tabindex')) p.setAttribute('tabindex', '-1');
+    p.setAttribute('data-ziv-panel', '');
+    return p;
+  }
+  function enfocarAdentro(d) {
+    const previo = porClave(d);
+    if (previo) { previo.focus({ preventScroll: true }); return; }
+    // Confirmar / avisar: el primer botón (Cancelar). El resto: el panel, para no abrir el teclado del
+    // celular ni dejar un «Eliminar» listo para Enter
+    const b = d.el.classList.contains('ui-overlay') && !d.el.hasAttribute('data-ziv-sin-esc')
+      && enfocables(d.el).find(x => x.tagName === 'BUTTON' && !x.matches(CRUZ));
+    (b || panel(d.el)).focus({ preventScroll: true });
+  }
+  function etiquetar(el) {
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    if (!el.hasAttribute('aria-labelledby') && !el.hasAttribute('aria-label')) {
+      // El primero que se vea, en orden de preferencia (hay títulos ocultos, como «Editando fila»)
+      const t = ['.ui-modal-title, .bs-title, .modal-titulo, .modal-title, .chat-panel-titulo', 'h1, h2, h3', '[class*="titulo"], [class*="title"]']
+        .map(s => [...el.querySelectorAll(s)].find(visible)).find(Boolean);
+      if (t) { if (!t.id) t.id = 'ziv-dlg-' + Math.random().toString(36).slice(2, 8); el.setAttribute('aria-labelledby', t.id); }
+    }
+  }
+  // Botones de solo símbolo (‹, ⌫, ✕…) sin nombre: se les da uno. Un ✕ puede ser cerrar, quitar o eliminar:
+  // se decide por la clase y el onclick; si no se sabe, se deja sin nombre (mejor que uno equivocado)
+  function nombreCruz(b) {
+    const pista = (b.className + ' ' + (b.getAttribute('onclick') || '')).toLowerCase();
+    if (/cerrar|close/.test(pista)) return 'Cerrar';
+    if (/quitar|remove/.test(pista)) return 'Quitar';
+    if (/elimin|borrar|-del|del-|delete/.test(pista)) return 'Eliminar';
+    return null;
+  }
+  function nombrarIconos() {
+    document.querySelectorAll('button:not([aria-label]):not([title])').forEach(b => {
+      const t = (b.textContent || '').trim();
+      const n = (t === '✕' || t === '×') ? nombreCruz(b) : ICONOS[t];
+      if (n) b.setAttribute('aria-label', n);
+    });
+  }
+
+  function revisar() {
+    const ahora = [...document.querySelectorAll(SEL)].filter(visible);
+    // Cerrados: el foco vuelve a donde estaba (si todavía existe), o al diálogo de abajo
+    for (let i = abiertos.length - 1; i >= 0; i--) {
+      const d = abiertos[i];
+      if (ahora.includes(d.el)) continue;
+      abiertos.splice(i, 1);
+      const enDialogo = !document.activeElement || document.activeElement === document.body || d.el.contains(document.activeElement);
+      if (enDialogo) {
+        if (d.volver && d.volver.isConnected && visible(d.volver)) d.volver.focus({ preventScroll: true });
+        else if (arriba()) enfocarAdentro(arriba());
+      }
+    }
+    // Abiertos: se guardan en el orden en que aparecen
+    ahora.forEach(el => {
+      if (abiertos.some(d => d.el === el)) return;
+      const act = document.activeElement;
+      const d = { el, volver: act && act !== document.body && !el.contains(act) ? act : null, clave: null };
+      abiertos.push(d);
+      etiquetar(el);
+      if (!el.contains(document.activeElement)) enfocarAdentro(d);
+    });
+    // Repintado que se llevó el foco (solo si quedó en la nada: si está en otra hoja que no es de SEL, no se toca)
+    const top = arriba();
+    const act = document.activeElement;
+    if (top && (!act || act === document.body)) enfocarAdentro(top);
+    nombrarIconos();
+  }
+
+  // El observer ya junta los cambios de un mismo paso (se llama una vez, al terminar el script que los hizo)
+  const iniciar = () => {
+    // Los mapas (Leaflet) cambian estilos todo el tiempo al moverse: eso no abre ni cierra diálogos
+    const deMapa = r => r.target.closest && r.target.closest('.leaflet-container');
+    new MutationObserver(recs => { if (!recs.every(deMapa)) revisar(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+    revisar();
+  };
+  if (document.body) iniciar(); else document.addEventListener('DOMContentLoaded', iniciar);
+
+  document.addEventListener('focusin', e => {
+    const top = arriba();
+    if (top && top.el.contains(e.target) && e.target.matches(FOCO)) top.clave = claveDe(e.target);
+  });
+
+  document.addEventListener('keydown', e => {
+    const top = arriba();
+    if (top && e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('.ui-loading-overlay')) {
+      e.preventDefault();
+      if (top.el.hasAttribute('data-ziv-sin-esc')) return;   // las dos opciones hacen algo (Guardar / Descartar)
+      const x = [...top.el.querySelectorAll(CERRAR)].find(visible);
+      if (x) x.click(); else top.el.click();   // click con target = fondo: como tocar afuera
+      return;
+    }
+    const act = document.activeElement;
+    if (top && e.key === 'Tab' && (!act || act === document.body || top.el.contains(act))) {
+      const lista = enfocables(top.el);
+      if (!lista.length) { e.preventDefault(); return; }
+      const i = lista.indexOf(document.activeElement);
+      if (e.shiftKey && (i <= 0)) { e.preventDefault(); lista[lista.length - 1].focus(); }
+      else if (!e.shiftKey && (i === -1 || i === lista.length - 1)) { e.preventDefault(); lista[0].focus(); }
+      return;
+    }
+    // role="button" que no es <button>: Enter y Espacio lo activan
+    const rb = e.target.closest && e.target.closest('[role="button"]');
+    if (rb && rb === e.target && rb.tagName !== 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      rb.click();
+    }
+  });
+})();
 
 // Escapa texto de usuario para meterlo en innerHTML (único lugar: no redefinir en los módulos)
 window.esc = function(v) {
@@ -1104,12 +1259,12 @@ window.uiDatePicker = function({ value = '', min = null, label = 'Elegir fecha' 
           <div class="bs-handle"></div>
           <div class="bs-header">
             <div class="bs-title">${label}</div>
-            <button class="bs-close-btn">✕</button>
+            <button class="bs-close-btn" aria-label="Cerrar">✕</button>
           </div>
           <div class="dp-month-header">
-            <button class="dp-nav-btn" id="dp-prev">‹</button>
+            <button class="dp-nav-btn" id="dp-prev" aria-label="Mes anterior">‹</button>
             <div class="dp-month-title">${MESES[viewMonth]} ${viewYear}</div>
-            <button class="dp-nav-btn" id="dp-next">›</button>
+            <button class="dp-nav-btn" id="dp-next" aria-label="Mes siguiente">›</button>
           </div>
           <div class="dp-weekdays">${DS.map(d=>`<div class="dp-wd">${d}</div>`).join('')}</div>
           <div class="dp-days">${daysHTML}</div>
@@ -1159,17 +1314,17 @@ window.uiTimePicker = function({ value = '', label = 'Elegir hora' } = {}) {
           <div class="bs-handle"></div>
           <div class="bs-header">
             <div class="bs-title">${label}</div>
-            <button class="bs-close-btn">✕</button>
+            <button class="bs-close-btn" aria-label="Cerrar">✕</button>
           </div>
           <div class="tp-display">
-            <div class="tp-display-num ${editing==='h'?'active':''}" id="tp-h">${dispH()}</div>
+            <div class="tp-display-num ${editing==='h'?'active':''}" id="tp-h" role="button" tabindex="0" aria-label="Horas">${dispH()}</div>
             <div class="tp-display-sep">:</div>
-            <div class="tp-display-num ${editing==='m'?'active':''}" id="tp-m">${dispM()}</div>
+            <div class="tp-display-num ${editing==='m'?'active':''}" id="tp-m" role="button" tabindex="0" aria-label="Minutos">${dispM()}</div>
           </div>
           <div class="tp-numpad">
             ${[1,2,3,4,5,6,7,8,9,'',0,'del'].map(n => {
-              if (n==='') return `<button class="tp-num-btn tp-empty"></button>`;
-              if (n==='del') return `<button class="tp-num-btn tp-del" data-del>⌫</button>`;
+              if (n==='') return `<button class="tp-num-btn tp-empty" disabled tabindex="-1" aria-hidden="true"></button>`;
+              if (n==='del') return `<button class="tp-num-btn tp-del" data-del aria-label="Borrar">⌫</button>`;
               return `<button class="tp-num-btn" data-n="${n}">${n}</button>`;
             }).join('')}
           </div>
@@ -1290,7 +1445,7 @@ window.uiConductorPicker = function({ conductores = [], value = '', label = 'Ele
         <div class="bs-handle"></div>
         <div class="bs-header">
           <div class="bs-title">${label}</div>
-          <button class="bs-close-btn">
+          <button class="bs-close-btn" aria-label="Cerrar">
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
               <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
             </svg>
@@ -1458,7 +1613,7 @@ window.uiTerritorioPicker = function({
           <div class="bs-handle"></div>
           <div class="bs-header">
             <div class="bs-title">${label}</div>
-            <button class="bs-close-btn">
+            <button class="bs-close-btn" aria-label="Cerrar">
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                 <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
               </svg>
