@@ -167,7 +167,7 @@ async function loadDashboard() {
           <div class="dash-card" style="--cc:${cc};">
             <div class="dash-card-hd">
               <div style="flex:1;min-width:0;">
-                <div class="dash-card-nm">${nombre || '(sin nombre)'}</div>
+                <div class="dash-card-nm">${esc(nombre || '(sin nombre)')}</div>
                 <div class="dash-card-mt">/${d.id} · alta ${fecha}</div>
               </div>
               <div class="dash-corner">
@@ -520,7 +520,7 @@ function renderGruposConfig() {
     <div class="grupo-card" data-idx="${i}" style="--gc:${color};">
       <div class="grupo-top">
         <span class="grupo-badge">${g.id}</span>
-        <input type="text" class="gc-label" value="${label}" placeholder="Nombre del grupo">
+        <input type="text" class="gc-label" value="${esc(label)}" placeholder="Nombre del grupo">
         ${showRm
           ? `<button class="grupo-rm" onclick="removeGrupo(${i})" title="Eliminar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M6 18L18 6"/></svg></button>`
           : ''}
@@ -842,7 +842,7 @@ function renderCiudadesExtra() {
   list.innerHTML = ciudadesExtrasKml.map((c, i) => `
     <div class="ciudad-extra-row" data-idx="${i}">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-        <input class="ce-nombre gc-label" value="${c.nombre}" placeholder="Nombre de la ciudad (ej: Ataliva Roca)" style="flex:1;">
+        <input class="ce-nombre gc-label" value="${esc(c.nombre)}" placeholder="Nombre de la ciudad (ej: Ataliva Roca)" style="flex:1;">
         <button class="btn-remove-grupo" onclick="removeCiudadExtra(${i})" title="Eliminar">×</button>
       </div>
       <div class="kml-drop kml-drop-sm" onclick="document.getElementById('ce-kml-${i}').click()" role="button" tabindex="0">

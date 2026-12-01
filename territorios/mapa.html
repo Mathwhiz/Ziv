@@ -230,6 +230,8 @@
 
 <!-- Firebase SDK -->
 <script type="module">
+// Escapa texto de Firestore para innerHTML/tooltips (esta página no carga ui-utils.js)
+const escM = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 import { db, auth } from '../shared/firebase.js';
 import {
   collection, doc, getDoc, getDocs, query, where, orderBy, limit, setDoc, increment
@@ -494,7 +496,7 @@ function renderSalon() {
     })
   });
   if (interactivo) {
-    marker.bindTooltip(salonDelReino.nombre, {
+    marker.bindTooltip(escM(salonDelReino.nombre), {
       className: 'salon-tooltip', direction: 'top', offset: [0, -34],
     });
     marker.on('tooltipopen', e => { e.tooltip.getElement()?.style.setProperty('--sc', color); });
@@ -658,11 +660,11 @@ async function initMap() {
   const legend = document.getElementById('map-legend');
   if (isPublicMapMode()) {
     legend.innerHTML = GRUPOS_DATA.map(g =>
-      `<div class="legend-row"><div class="legend-dot" style="background:${g.color};"></div>${g.label}</div>`
+      `<div class="legend-row"><div class="legend-dot" style="background:${g.color};"></div>${escM(g.label)}</div>`
     ).join('');
   } else if (_modoParam === 'full') {
     legend.innerHTML = GRUPOS_DATA.map(g =>
-      `<div class="legend-row"><div class="legend-dot" style="background:${g.color};"></div>${g.label}</div>`
+      `<div class="legend-row"><div class="legend-dot" style="background:${g.color};"></div>${escM(g.label)}</div>`
     ).join('');
   } else if (_modoParam === 'encuentro') {
     legend.innerHTML = `
@@ -1024,12 +1026,12 @@ function openPopup(layer, numero, grupo) {
   const badge = info.enProgreso ? '<div class="badge-progreso">En progreso</div>' : '';
   const terrEntry = TERRITORIOS.find(t => baseNum(t.num) === baseNum(numero));
   const notasHtml = terrEntry?.notas
-    ? `<div class="terr-popup-row" style="margin-top:6px;"><span style="color:#888;font-style:italic;">${terrEntry.notas}</span></div>`
+    ? `<div class="terr-popup-row" style="margin-top:6px;"><span style="color:#888;font-style:italic;">${escM(terrEntry.notas)}</span></div>`
     : '';
   const html = `
     <div>
       <div class="terr-popup-num" style="color:${c.fill};">${numero}</div>
-      <div class="terr-popup-group" style="color:${c.fill};">${GRUPO_LABEL[grupo] || ''}</div>
+      <div class="terr-popup-group" style="color:${c.fill};">${escM(GRUPO_LABEL[grupo] || '')}</div>
       <div class="terr-popup-row"><span class="terr-popup-label">Último uso</span><span class="terr-popup-val">${lastDate ? fmtDate(lastDate) : '—'}</span></div>
       <div class="terr-popup-row"><span class="terr-popup-label">Hace</span><span class="terr-popup-val">${diasHtml}</span></div>
       ${badge}${notasHtml}

@@ -1403,7 +1403,7 @@ async function cargarSalidasSemana() {
             <div class="sc-pred-row">
               <div class="sc-pred-content">
                 <div class="sc-pred-hora">${horaFmt} <span class="sc-pred-tipobadge">${esTel ? 'Telefónica' : 'Campo'}</span></div>
-                <div class="sc-pred-meta">${terrTxt}${s.cond && s.cond !== '—' ? ` · ${s.cond}` : ''}</div>
+                <div class="sc-pred-meta">${terrTxt}${s.cond && s.cond !== '—' ? ` · ${esc(s.cond)}` : ''}</div>
                 ${encTxt}
               </div>
               ${mapBtn}
