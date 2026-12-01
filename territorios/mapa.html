@@ -1021,7 +1021,10 @@ function openPopup(layer, numero, grupo) {
   let diasHtml = '<span style="color:#888;">—</span>';
   if (dias !== null) {
     const col = dias > 90 ? '#F09595' : dias > 45 ? '#FAC775' : '#C0DD97';
-    diasHtml = `<span style="color:${col};font-weight:600;">${dias}d atrás</span>`;
+    // Fin en el futuro = salida ya planificada (antes mostraba «-1d atrás»)
+    diasHtml = dias < 0 ? '<span style="color:#9ab;font-weight:600;">Planificado</span>'
+      : dias === 0 ? `<span style="color:${col};font-weight:600;">Hoy</span>`
+      : `<span style="color:${col};font-weight:600;">${dias}d atrás</span>`;
   }
   const badge = info.enProgreso ? '<div class="badge-progreso">En progreso</div>' : '';
   const terrEntry = TERRITORIOS.find(t => baseNum(t.num) === baseNum(numero));

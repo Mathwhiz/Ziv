@@ -146,7 +146,7 @@ body { font-family: system-ui, sans-serif; background: var(--bg-primary); color:
 .hermano-nombre { font-size: 15px; font-weight: 600; color: var(--text-primary); }
 .hermano-chips  { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip {
-  font-size: 10px; font-weight: 600; padding: 2px 7px;
+  font-size: 11px; font-weight: 600; padding: 2px 7px;
   border-radius: 20px; letter-spacing: 0.03em;
 }
 .chip-asign { background: rgba(55,138,221,0.15); color: var(--k-tx-5b8dde, #5B8DDE); border: 1px solid rgba(55,138,221,0.25); }
@@ -155,11 +155,13 @@ body { font-family: system-ui, sans-serif; background: var(--bg-primary); color:
 
 /* ── Género chip (en lista) ── */
 .chip-sexo {
-  font-size: 13px; width: 22px; height: 22px; border-radius: 50%;
+  font-size: 14px; width: 26px; height: 26px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
   cursor: pointer; flex-shrink: 0; border: 1px solid transparent;
-  transition: transform 0.1s;
+  transition: transform 0.1s; position: relative;
 }
+/* Zona de toque más grande que el círculo (el dedo necesita ~40px) */
+.chip-sexo::after { content: ''; position: absolute; inset: -8px; }
 .chip-sexo:hover { transform: scale(1.15); }
 .chip-sexo-h    { background: rgba(124,200,248,0.18); color: var(--k-tx-7cc8f8, #7CC8F8); border-color: rgba(124,200,248,0.35); }
 .chip-sexo-m    { background: rgba(247,159,203,0.18); color: var(--k-tx-f79fcb, #F79FCB); border-color: rgba(247,159,203,0.35); }
@@ -168,7 +170,7 @@ body { font-family: system-ui, sans-serif; background: var(--bg-primary); color:
 .hermano-actions { flex-shrink: 0; }
 .btn-del {
   background: none; border: none; color: var(--text-muted); cursor: pointer;
-  font-size: 14px; padding: 4px 6px; border-radius: 6px;
+  font-size: 15px; min-width: 38px; min-height: 38px; padding: 4px 6px; border-radius: 8px;
   transition: color 0.15s, background 0.15s;
 }
 .btn-del:hover { color: var(--k-tx-f09595, #F09595); background: rgba(160,45,45,0.15); }
@@ -632,7 +634,7 @@ body { font-family: system-ui, sans-serif; background: var(--bg-primary); color:
 .resp-categoria-title { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
 .resp-agregar-btn {
   background: none; border: 1px solid var(--border-input); color: var(--k-tx-d85a30, #D85A30);
-  border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600;
+  border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 600;
   cursor: pointer; font-family: inherit; transition: background 0.12s, border-color 0.12s;
 }
 .resp-agregar-btn:hover { background: rgba(216,90,48,0.08); border-color: rgba(216,90,48,0.4); }
@@ -641,7 +643,7 @@ body { font-family: system-ui, sans-serif; background: var(--bg-primary); color:
   display: inline-flex; align-items: center; gap: 5px;
   background: rgba(216,90,48,0.1); border: 0.5px solid rgba(216,90,48,0.25);
   color: var(--text-secondary); border-radius: 20px;
-  padding: 4px 10px; font-size: 12px; font-weight: 500; cursor: pointer;
+  padding: 7px 12px; font-size: 13px; font-weight: 500; cursor: pointer;
   transition: background 0.12s, border-color 0.12s; user-select: none;
 }
 .resp-chip:hover { background: rgba(216,90,48,0.18); border-color: rgba(216,90,48,0.45); }

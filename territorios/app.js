@@ -1768,7 +1768,8 @@ function renderInfoBtn(container, n) {
   const estado = configData[n] || t.tipo || 'normal';
   const lastDate = t.lastFin || t.lastIni;
   const dias = lastDate ? daysSince(lastDate) : null;
-  const diasTxt = dias !== null ? `${dias}d` : '—';
+  // Fecha de fin en el futuro = salida ya planificada (antes mostraba «-1d»)
+  const diasTxt = dias === null ? '—' : dias < 0 ? 'planif.' : dias === 0 ? 'hoy' : `${dias}d`;
   const displayNum = t.nombre ? t.nombre.replace(/^Territorio\s+/, '') : n;
   const estadoLabels = { normal: 'Normal', peligroso: 'Peligroso', no_predica: 'No predica' };
   const estadoLabel = estadoLabels[estado] || 'Normal';
@@ -1783,7 +1784,7 @@ function renderInfoBtn(container, n) {
     <div class="va-terr-num">${displayNum}</div>
     <div class="va-terr-label">${estadoLabel}</div>
     <div class="va-terr-dias">
-      <span class="va-terr-days-val ${daysClass(dias)}">${diasTxt}</span>
+      <span class="va-terr-days-val ${dias !== null && dias < 0 ? 'days-plan' : daysClass(dias)}">${diasTxt}</span>
     </div>
     <div class="va-terr-conductor">${conductor ? esc(conductor) : 'Sin conductor'}</div>
   `;

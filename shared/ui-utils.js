@@ -23,8 +23,8 @@
 
   --text-primary:  #e8e8e8;
   --text-secondary:#aaa;
-  --text-muted:    #666;
-  --text-dim:      #666;
+  --text-muted:    #8e9299;   /* 2026-12-01: era #666 (contraste 2.7–3.0); ahora 4.9–5.5 */
+  --text-dim:      #80848b;
 
   --border-primary:#2e3033;
   --border-light:  #3a3d42;
@@ -52,8 +52,8 @@ body.light-mode {
 
   --text-primary:  #1d1e22;
   --text-secondary:#4a4c56;
-  --text-muted:    #777a85;
-  --text-dim:      #777a85;
+  --text-muted:    #5c5f69;   /* 2026-12-01: era #777a85 (3.2–3.6); ahora 4.8–5.3 */
+  --text-dim:      #666973;
 
   --border-primary:#cdc9c0;
   --border-light:  #c0bcb2;

@@ -14,8 +14,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ziv">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="../shared/styles-base.css?v=1.6">
-  <link rel="stylesheet" href="styles.css?v=2.5">
+  <link rel="stylesheet" href="../shared/styles-base.css?v=1.7">
+  <link rel="stylesheet" href="styles.css?v=2.6">
 </head>
 <body class="ziv-booting">
 <div class="ziv-boot loading-wrap"><div class="spinner"></div><div class="loading-txt">Cargando…</div></div>
@@ -61,8 +61,8 @@
   <div class="tabs-bar">
     <button class="tab-btn active" id="tab-btn-tiempo" onclick="switchTab('tiempo')">Tiempo</button>
     <button class="tab-btn" id="tab-btn-salidas" onclick="switchTab('salidas')">Salidas</button>
-    <button class="tab-btn" id="tab-btn-contactos" onclick="switchTab('contactos')">Revisitas y estudios</button>
-    <button class="tab-btn" id="tab-btn-metas" onclick="switchTab('metas')">Metas e Historial</button>
+    <button class="tab-btn" id="tab-btn-contactos" onclick="switchTab('contactos')">Revisitas<span class="tab-largo"> y estudios</span></button>
+    <button class="tab-btn" id="tab-btn-metas" onclick="switchTab('metas')">Metas<span class="tab-largo"> e Historial</span></button>
   </div>
 
   <!-- ── Tab: Tiempo ── -->
@@ -292,7 +292,7 @@
   <iframe id="mapa-frame" src="" style="flex:1; border:none; width:100%;"></iframe>
 </div>
 
-<script src="../shared/ui-utils.js?v=4.4"></script>
+<script src="../shared/ui-utils.js?v=4.5"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

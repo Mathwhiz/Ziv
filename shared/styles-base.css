@@ -13,7 +13,7 @@
 :root {
   --bg-primary: #1a1c1f; --bg-secondary: #232628; --bg-card: #232628; --bg-hover: #272a2e;
   --bg-input: #232628; --bg-modal: #232628; --bg-header: #232628;
-  --text-primary: #e8e8e8; --text-secondary: #aaa; --text-muted: #666; --text-dim: #666;
+  --text-primary: #e8e8e8; --text-secondary: #aaa; --text-muted: #8e9299; --text-dim: #80848b;
   --border-primary: #2e3033; --border-light: #3a3d42; --border-input: #4a4d52;
 }
 
