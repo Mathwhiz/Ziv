@@ -1386,6 +1386,7 @@
       <div class="s1-slider">
         <div class="slider-viewport" id="welcome-slider-vp" ontouchstart="welcomeTouch(event,'start')" ontouchend="welcomeTouch(event,'end')">
           <div class="slider-track" id="welcome-slider-track">
+            <!-- Asignaciones apagado (2026-12-21, ver MODULOS_APAGADOS en shared/auth-config.js)
             <div class="slide on">
               <div class="slide-card" style="--slide-accent:#5B8DDE;">
                 <div class="slide-header">
@@ -1404,7 +1405,8 @@
                 </div>
               </div>
             </div>
-            <div class="slide">
+            -->
+            <div class="slide on">
               <div class="slide-card" style="--slide-accent:#EF9F27;">
                 <div class="slide-header">
                   <div class="slide-icon">
@@ -1484,11 +1486,11 @@
         </div>
 
         <div class="slider-dots" id="welcome-slider-dots">
-          <button class="sdot active" onclick="goWelcomeSlide(0, true)" aria-label="Ver Asignaciones"></button>
-          <button class="sdot" onclick="goWelcomeSlide(1, true)" aria-label="Ver Vida y Ministerio"></button>
-          <button class="sdot" onclick="goWelcomeSlide(2, true)" aria-label="Ver Predicación"></button>
-          <button class="sdot" onclick="goWelcomeSlide(3, true)" aria-label="Ver Territorios"></button>
-          <button class="sdot" onclick="goWelcomeSlide(4, true)" aria-label="Ver Edificios"></button>
+          <!-- <button class="sdot" aria-label="Ver Asignaciones"></button> (apagado) -->
+          <button class="sdot active" onclick="goWelcomeSlide(0, true)" aria-label="Ver Vida y Ministerio"></button>
+          <button class="sdot" onclick="goWelcomeSlide(1, true)" aria-label="Ver Predicación"></button>
+          <button class="sdot" onclick="goWelcomeSlide(2, true)" aria-label="Ver Territorios"></button>
+          <button class="sdot" onclick="goWelcomeSlide(3, true)" aria-label="Ver Edificios"></button>
         </div>
       </div>
 
@@ -2483,7 +2485,7 @@
       await Promise.all([
         // Asignaciones de los próximos 7 días (por nombre, como figura en el programa)
         tarea(nombreP.then(async nombre => {
-          if (!nombre) return;
+          if (!nombre || !window.hasPermission?.('acceso_asignaciones')) return;
           const snap = await getDocs(query(col('asig_programa'), where('fecha', '>=', hoyIso), where('fecha', '<=', en(7))));
           snap.forEach(d => {
             const r = d.data();
