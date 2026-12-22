@@ -1466,6 +1466,7 @@
                 </div>
               </div>
             </div>
+            <!-- Edificios apagado (2026-12-22, ver MODULOS_APAGADOS en shared/auth-config.js)
             <div class="slide">
               <div class="slide-card" style="--slide-accent:#A3B84C;">
                 <div class="slide-header">
@@ -1482,6 +1483,7 @@
                 </div>
               </div>
             </div>
+            -->
           </div>
         </div>
 
@@ -1490,7 +1492,7 @@
           <button class="sdot active" onclick="goWelcomeSlide(0, true)" aria-label="Ver Vida y Ministerio"></button>
           <button class="sdot" onclick="goWelcomeSlide(1, true)" aria-label="Ver Predicación"></button>
           <button class="sdot" onclick="goWelcomeSlide(2, true)" aria-label="Ver Territorios"></button>
-          <button class="sdot" onclick="goWelcomeSlide(3, true)" aria-label="Ver Edificios"></button>
+          <!-- <button class="sdot" aria-label="Ver Edificios"></button> (apagado) -->
         </div>
       </div>
 
@@ -2010,16 +2012,20 @@
     }
 
     const REG_ITEMS = [
+      /* Asignaciones, apagado (ver MODULOS_APAGADOS)
       ['#5B8DDE', '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>',
         'Tus asignaciones y partes, marcadas en el programa'],
+      */
       ['#7F77DD', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
         '«Tus próximos días»: lo que te toca, apenas abrís la app'],
       ['#EF9F27', '<path d="M12 7c-1.5-2-4-3-9-3v14c5 0 7.5 1 9 3 1.5-2 4-3 9-3V4c-5 0-7.5 1-9 3z"/><path d="M12 7v14"/>',
         'Todo el programa de Vida y Ministerio, no solo esta semana'],
       ['#E05277', '<rect x="3" y="7.5" width="18" height="12.5" rx="3"/><path d="M8.5 7.5V6a2 2 0 012-2h3a2 2 0 012 2v1.5"/><path d="M3 12.5h18"/>',
         'Tu registro de predicación: horas, revisitas y estudios'],
+      /* Edificios y Telefónica, apagados
       ['#1D9E75', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>',
         'Edificios y Telefónica para salir a predicar'],
+      */
     ];
 
     function abrirRegistroSheet() {

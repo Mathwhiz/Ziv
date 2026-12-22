@@ -7,10 +7,13 @@
 // Subir este valor fuerza a todos los usuarios a re-aceptar en su próximo login.
 export const TERMINOS_VERSION = 'v1';
 
-// Módulos apagados (2026-12-21): ya no llegan datos nuevos (la sincronización con las planillas se apagó).
+// Módulos apagados (2026-12-21): la app se va cerrando de a poco.
 // hasPermission() da false para estos permisos a todos: la tarjeta del menú, sus avisos y el módulo
 // desaparecen, pero el código y los datos quedan. Para volver a prenderlos, sacarlos de esta lista.
-export const MODULOS_APAGADOS = ['acceso_asignaciones', 'acceso_conferencias', 'editar_conferencias'];
+export const MODULOS_APAGADOS = [
+  'acceso_asignaciones', 'acceso_conferencias', 'editar_conferencias',
+  'acceso_edificios', 'administrar_edificios', 'acceso_telefonica',   // 2026-12-22
+];
 
 export const APP_ROLES = {
   ADMIN_GENERAL:            'admin_general',
