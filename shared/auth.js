@@ -19,7 +19,7 @@ import {
   collection, getDocs,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-import { PERMISOS, MODULOS_APAGADOS } from './auth-config.js';
+import { PERMISOS, moduloApagado } from './auth-config.js';
 
 // ── Detección de plataforma (Capacitor APK vs browser) ───────────
 const _isNative = () => window.Capacitor?.isNativePlatform() === true;
@@ -267,7 +267,7 @@ window.lastAuthError = () => _lastAuthError;
  * @param {string} feature — key de PERMISOS (ej: 'acceso_territorios')
  */
 window.hasPermission = (feature) => {
-  if (MODULOS_APAGADOS.includes(feature)) return false;
+  if (moduloApagado(feature)) return false;
   const u = _user || (_authReady ? null : _provisorio);
   if (!u) return false;
   const roles = normalizeAppRoles(u);

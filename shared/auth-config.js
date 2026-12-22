@@ -7,13 +7,20 @@
 // Subir este valor fuerza a todos los usuarios a re-aceptar en su próximo login.
 export const TERMINOS_VERSION = 'v1';
 
-// Módulos apagados (2026-12-21): la app se va cerrando de a poco.
-// hasPermission() da false para estos permisos a todos: la tarjeta del menú, sus avisos y el módulo
-// desaparecen, pero el código y los datos quedan. Para volver a prenderlos, sacarlos de esta lista.
-export const MODULOS_APAGADOS = [
-  'acceso_asignaciones', 'acceso_conferencias', 'editar_conferencias',
-  'acceso_edificios', 'administrar_edificios', 'acceso_telefonica',   // 2026-12-22
-];
+// Módulos apagados por congregación. hasPermission() da false para estos permisos a todos (también al
+// admin) mientras esa congregación está elegida: desaparecen la tarjeta del menú, los avisos y el módulo.
+// El código y los datos quedan. Para volver a prender uno, sacarlo de la lista.
+export const MODULOS_APAGADOS = {
+  sur: [
+    'acceso_asignaciones', 'acceso_conferencias', 'editar_conferencias',   // 2026-12-21
+    'acceso_edificios', 'administrar_edificios', 'acceso_telefonica',      // 2026-12-22
+  ],
+};
+
+export function moduloApagado(feature) {
+  const congre = sessionStorage.getItem('congreId') || localStorage.getItem('ziv_congre_id') || '';
+  return (MODULOS_APAGADOS[congre] || []).includes(feature);
+}
 
 export const APP_ROLES = {
   ADMIN_GENERAL:            'admin_general',
